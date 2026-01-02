@@ -3,17 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2025: La Búsqueda del Tesoro</title>
+    <title>2026: La Búsqueda del Tesoro</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            /* Nueva Paleta: Aurora Boreal / Cyber-Nature */
-            --accent-primary: #10b981; /* Emerald */
-            --accent-secondary: #06b6d4; /* Cyan */
-            --accent-highlight: #f59e0b; /* Amber */
-            --bg-deep: #020617; /* Slate 950 */
+            --accent-primary: #10b981; 
+            --accent-secondary: #06b6d4; 
+            --accent-highlight: #f59e0b; 
+            --bg-deep: #020617; 
             --glass-bg: rgba(2, 6, 23, 0.85);
             --glass-border: rgba(255, 255, 255, 0.08);
         }
@@ -135,16 +134,15 @@
 
     <div class="star-background" id="starField"></div>
 
-    <!-- Intro -->
-    <div id="introScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950 transition-opacity duration-700">
-        <div class="max-w-2xl w-full text-center space-y-8 relative">
+    <div id="introScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950 transition-opacity duration-700 overflow-y-auto">
+        <div class="max-w-2xl w-full text-center space-y-8 relative py-8">
             <div class="absolute inset-0 bg-emerald-500/10 blur-3xl rounded-full opacity-20 animate-pulse"></div>
             <div class="relative">
                 <div class="inline-block p-5 rounded-full bg-slate-900 border border-slate-700 mb-6 shadow-2xl">
                     <i class="fas fa-map-marked-alt text-5xl text-emerald-400"></i>
                 </div>
                 <h1 class="text-5xl md:text-7xl font-bold text-white font-display tracking-tight mb-4">
-                    EXPEDICIÓN <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">2025</span>
+                    EXPEDICIÓN <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">2026</span>
                 </h1>
                 <p class="text-lg md:text-xl text-slate-400 leading-relaxed max-w-xl mx-auto font-light">
                     Hemos detectado 25 señales de vida inteligente en tu futuro.
@@ -158,13 +156,17 @@
                     </div>
                 </div>
             </div>
+            
             <button onclick="app.startQuest()" class="relative group px-10 py-4 bg-emerald-500 text-slate-950 font-bold rounded-full overflow-hidden hover:scale-105 transition-all duration-300 shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)]">
                 <span class="relative z-10 flex items-center gap-2">INICIAR MISIÓN <i class="fas fa-arrow-right"></i></span>
             </button>
+
+            <p class="text-slate-700 text-xs max-w-lg mx-auto opacity-60 mt-8">
+                Disclaimer: El contenido de esta aplicación ha sido generado con asistencia de IA y podría diferir de lo comentado en el video original.
+            </p>
         </div>
     </div>
 
-    <!-- Main App -->
     <div id="mainInterface" class="hidden opacity-0 transition-opacity duration-1000 min-h-screen flex flex-col">
         
         <header class="sticky top-0 z-40 glass-panel border-b border-white/5 shadow-2xl">
@@ -173,7 +175,7 @@
                     <div class="w-8 h-8 rounded bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-900">
                         <i class="fas fa-compass text-sm"></i>
                     </div>
-                    <span class="font-display font-bold text-lg tracking-wider text-white hidden md:inline">MAPA 2025</span>
+                    <span class="font-display font-bold text-lg tracking-wider text-white hidden md:inline">MAPA 2026</span>
                 </div>
                 
                 <div class="flex items-center gap-5">
@@ -244,11 +246,9 @@
         </main>
     </div>
 
-    <!-- Modal -->
     <div id="modalOverlay" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden flex items-center justify-center p-4">
         <div class="glass-panel w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl modal-enter flex flex-col max-h-[90vh] border border-white/10">
             
-            <!-- Header -->
             <div class="px-8 py-6 border-b border-white/5 flex justify-between items-start bg-slate-900/50 flex-shrink-0">
                 <div>
                     <span id="modalCategory" class="text-xs font-bold tracking-[0.2em] uppercase text-emerald-500 mb-2 block">Cargando datos...</span>
@@ -259,16 +259,13 @@
                 </button>
             </div>
 
-            <!-- Scrollable Content -->
             <div class="px-8 py-8 overflow-y-auto custom-scrollbar flex-grow bg-gradient-to-b from-slate-900/50 to-transparent">
                 
-                <!-- Description Section (Hero) -->
                 <div class="mb-10">
                     <p id="modalDesc" class="text-xl md:text-2xl text-slate-300 font-light leading-relaxed font-display border-l-2 border-emerald-500 pl-6"></p>
                 </div>
 
                 <div class="grid lg:grid-cols-2 gap-10">
-                    <!-- Column 1: Science & Benefits -->
                     <div class="space-y-8">
                         <div class="bg-slate-800/30 p-6 rounded-2xl border border-white/5 hover:border-emerald-500/30 transition-colors">
                             <h4 class="text-emerald-400 font-bold mb-3 uppercase text-xs tracking-widest flex items-center gap-2">
@@ -285,7 +282,6 @@
                         </div>
                     </div>
 
-                    <!-- Column 2: Cost & Actions -->
                     <div class="space-y-8">
                         <div class="bg-red-950/10 p-6 rounded-2xl border border-red-500/10 hover:border-red-500/30 transition-colors">
                             <h4 class="text-red-400 font-bold mb-3 uppercase text-xs tracking-widest flex items-center gap-2">
@@ -303,7 +299,6 @@
                     </div>
                 </div>
 
-                <!-- Input Section -->
                 <div class="mt-10 pt-8 border-t border-white/5">
                     <label class="block text-amber-400 font-bold mb-4 font-display text-xl flex items-center gap-3">
                         <i class="fas fa-pen-fancy"></i> Tu Compromiso SMART
@@ -316,7 +311,6 @@
 
             </div>
 
-            <!-- Footer -->
             <div class="px-8 py-5 border-t border-white/5 bg-slate-900/80 flex justify-end gap-4 flex-shrink-0 backdrop-blur-md">
                 <button onclick="app.closeModal()" class="px-6 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition font-medium">Cancelar</button>
                 <button onclick="app.saveGoal()" class="px-8 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl shadow-lg hover:shadow-emerald-500/25 transition-all transform active:scale-95 flex items-center gap-2">
@@ -326,12 +320,11 @@
         </div>
     </div>
 
-    <!-- Victory Screen -->
     <div id="victoryScreen" class="hidden fixed inset-0 z-[60] bg-slate-950/95 flex items-center justify-center p-4 text-center backdrop-blur-xl">
         <div class="max-w-3xl animate-bounce-in relative">
             <div class="absolute -top-20 left-1/2 transform -translate-x-1/2 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl"></div>
             <i class="fas fa-medal text-8xl text-amber-400 mb-8 drop-shadow-[0_0_30px_rgba(251,191,36,0.4)] relative z-10"></i>
-            <h2 class="text-5xl md:text-6xl font-bold font-display text-white mb-6 tracking-tight">¡Sistema 2025 Activo!</h2>
+            <h2 class="text-5xl md:text-6xl font-bold font-display text-white mb-6 tracking-tight">¡Sistema 2026 Activo!</h2>
             <p class="text-xl text-slate-300 mb-10 max-w-2xl mx-auto leading-relaxed">
                 Has completado la expedición. Tienes la teoría, la estrategia y el compromiso. 
                 <br>Ahora empieza la verdadera misión: <strong>La Ejecución.</strong>
@@ -386,7 +379,7 @@ class TreasureHunt {
              },
              { 
                  id: 5, cat: 'I', title: "Traiciona el Pasado", icon: "fa-snake", 
-                 desc: "La lealtad a 'quién eras' es una trampa. Si eras el tímido de la clase en 2010, no tienes obligación de serlo en 2025. Traiciona tu identidad pasada sin culpa. La gente te dirá 'tú no eres así', y tú responderás 'ayer no, hoy sí'. La felicidad se encuentra en la capacidad de evolucionar y mudar de piel.",
+                 desc: "La lealtad a 'quién eras' es una trampa. Si eras el tímido de la clase en 2010, no tienes obligación de serlo en 2026. Traiciona tu identidad pasada sin culpa. La gente te dirá 'tú no eres así', y tú responderás 'ayer no, hoy sí'. La felicidad se encuentra en la capacidad de evolucionar y mudar de piel.",
                  why: "Psicología del Desarrollo: La identidad flexible se correlaciona con mayor resiliencia y satisfacción en la adultez.", 
                  gain: "Te permites vivir múltiples vidas y experiencias dentro de una sola existencia.", 
                  cost: "Te quedarás estancado en comportamientos inmaduros solo por mantener una coherencia absurda.",
@@ -579,7 +572,7 @@ class TreasureHunt {
         ];
         
         this.currentId = null;
-        this.storageKey = 'treasure_hunt_2025';
+        this.storageKey = 'treasure_hunt_2026';
         this.userProgress = JSON.parse(localStorage.getItem(this.storageKey)) || {};
         this.totalItems = this.data.length;
 
