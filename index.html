@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025: La Búsqueda del Tesoro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Nueva Paleta: Aurora Boreal / Cyber-Nature */
+            --accent-primary: #10b981; /* Emerald */
+            --accent-secondary: #06b6d4; /* Cyan */
+            --accent-highlight: #f59e0b; /* Amber */
+            --bg-deep: #020617; /* Slate 950 */
+            --glass-bg: rgba(2, 6, 23, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            color: #cbd5e1;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .star-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at top right, #0f172a 0%, #000000 100%);
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: twinkle infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.1; transform: scale(0.8); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        .node-btn {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            background: rgba(255,255,255,0.03);
+        }
+        
+        .node-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            padding: 2px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+        }
+
+        .node-btn:hover::before {
+            opacity: 1;
+        }
+
+        .node-btn.collected {
+            border-color: var(--accent-highlight);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .node-btn.collected i {
+            color: var(--accent-highlight);
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: var(--accent-secondary);
+            border-radius: 3px;
+        }
+
+        .modal-enter {
+            animation: modalPop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.95) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        
+        .action-list li {
+            position: relative;
+            padding-left: 1.5em;
+            margin-bottom: 0.75em;
+            color: #94a3b8;
+        }
+        .action-list li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: var(--accent-primary);
+            font-size: 0.8em;
+            top: 0.2em;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-300 selection:bg-emerald-500 selection:text-white">
+
+    <div class="star-background" id="starField"></div>
+
+    <!-- Intro -->
+    <div id="introScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950 transition-opacity duration-700">
+        <div class="max-w-2xl w-full text-center space-y-8 relative">
+            <div class="absolute inset-0 bg-emerald-500/10 blur-3xl rounded-full opacity-20 animate-pulse"></div>
+            <div class="relative">
+                <div class="inline-block p-5 rounded-full bg-slate-900 border border-slate-700 mb-6 shadow-2xl">
+                    <i class="fas fa-map-marked-alt text-5xl text-emerald-400"></i>
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold text-white font-display tracking-tight mb-4">
+                    EXPEDICIÓN <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">2025</span>
+                </h1>
+                <p class="text-lg md:text-xl text-slate-400 leading-relaxed max-w-xl mx-auto font-light">
+                    Hemos detectado 25 señales de vida inteligente en tu futuro.
+                    <br>
+                    Tu misión es navegar el mapa, decodificar la evidencia científica y activar los protocolos para transformar tu realidad.
+                </p>
+                <div class="mt-4 flex flex-col items-center justify-center gap-2 text-sm text-slate-500 font-mono bg-slate-900/50 py-3 px-6 rounded-2xl inline-flex border border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <i class="fab fa-youtube text-red-500"></i>
+                        <span>Inspirado en <a href="https://www.youtube.com/watch?v=eg5JNf0EQXM" target="_blank" class="text-emerald-400 hover:text-white transition-colors border-b border-emerald-400/30">@jefillysh - Ep. #66</a></span>
+                    </div>
+                </div>
+            </div>
+            <button onclick="app.startQuest()" class="relative group px-10 py-4 bg-emerald-500 text-slate-950 font-bold rounded-full overflow-hidden hover:scale-105 transition-all duration-300 shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.5)]">
+                <span class="relative z-10 flex items-center gap-2">INICIAR MISIÓN <i class="fas fa-arrow-right"></i></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainInterface" class="hidden opacity-0 transition-opacity duration-1000 min-h-screen flex flex-col">
+        
+        <header class="sticky top-0 z-40 glass-panel border-b border-white/5 shadow-2xl">
+            <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-900">
+                        <i class="fas fa-compass text-sm"></i>
+                    </div>
+                    <span class="font-display font-bold text-lg tracking-wider text-white hidden md:inline">MAPA 2025</span>
+                </div>
+                
+                <div class="flex items-center gap-5">
+                    <div class="hidden md:block text-xs text-slate-500 uppercase tracking-widest font-bold">Sincronización</div>
+                    <div class="relative w-32 md:w-56 h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="progressBar" class="absolute top-0 left-0 h-full bg-gradient-to-r from-emerald-400 via-cyan-400 to-emerald-400 w-0 transition-all duration-700"></div>
+                    </div>
+                    <span id="progressText" class="font-mono text-emerald-400 font-bold text-sm">0/25</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow p-4 md:p-8 overflow-y-auto custom-scrollbar">
+            <div class="max-w-6xl mx-auto space-y-20 pb-12 pt-8">
+                
+                <section id="zone-1" class="relative">
+                    <div class="flex items-center gap-6 mb-10">
+                        <span class="text-4xl text-emerald-500/20 font-display font-bold">01</span>
+                        <h2 class="text-2xl font-display text-emerald-400 uppercase tracking-widest font-bold">Mentalidad</h2>
+                        <div class="h-px bg-emerald-500/20 flex-grow"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6" id="grid-I"></div>
+                </section>
+
+                <section id="zone-2" class="relative">
+                    <div class="flex items-center gap-6 mb-10">
+                        <span class="text-4xl text-cyan-500/20 font-display font-bold">02</span>
+                        <h2 class="text-2xl font-display text-cyan-400 uppercase tracking-widest font-bold">Biología</h2>
+                        <div class="h-px bg-cyan-500/20 flex-grow"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6" id="grid-II"></div>
+                </section>
+
+                <section id="zone-3" class="relative">
+                    <div class="flex items-center gap-6 mb-10">
+                        <span class="text-4xl text-fuchsia-500/20 font-display font-bold">03</span>
+                        <h2 class="text-2xl font-display text-fuchsia-400 uppercase tracking-widest font-bold">Bienestar</h2>
+                        <div class="h-px bg-fuchsia-500/20 flex-grow"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6" id="grid-III"></div>
+                </section>
+
+                <section id="zone-4" class="relative">
+                    <div class="flex items-center gap-6 mb-10">
+                        <span class="text-4xl text-amber-500/20 font-display font-bold">04</span>
+                        <h2 class="text-2xl font-display text-amber-400 uppercase tracking-widest font-bold">Principios</h2>
+                        <div class="h-px bg-amber-500/20 flex-grow"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="grid-IV"></div>
+                </section>
+
+            </div>
+
+            <footer class="max-w-6xl mx-auto border-t border-white/5 py-8 mt-12 text-center">
+                <p class="text-slate-600 text-sm flex flex-col md:flex-row items-center justify-center gap-2 mb-4">
+                    <span>Basado en el video "25 Consejos Para Ser Feliz" de</span>
+                    <a href="https://www.youtube.com/@jefillysh" target="_blank" class="flex items-center gap-2 text-slate-400 hover:text-emerald-400 transition-colors font-bold group">
+                        <i class="fab fa-youtube text-red-500 group-hover:scale-110 transition-transform"></i>
+                        @jefillysh
+                    </a>
+                    <span class="hidden md:inline text-slate-700">|</span>
+                    <span class="text-slate-500">Ciencia Simplificada Ep. #66</span>
+                </p>
+                <p class="text-slate-700 text-xs max-w-2xl mx-auto opacity-70">
+                    Disclaimer: El contenido de esta aplicación ha sido generado con asistencia de IA y podría diferir de lo comentado en el video original.
+                </p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="modalOverlay" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl modal-enter flex flex-col max-h-[90vh] border border-white/10">
+            
+            <!-- Header -->
+            <div class="px-8 py-6 border-b border-white/5 flex justify-between items-start bg-slate-900/50 flex-shrink-0">
+                <div>
+                    <span id="modalCategory" class="text-xs font-bold tracking-[0.2em] uppercase text-emerald-500 mb-2 block">Cargando datos...</span>
+                    <h3 id="modalTitle" class="text-2xl md:text-4xl font-display font-bold text-white leading-tight"></h3>
+                </div>
+                <button onclick="app.closeModal()" class="text-slate-500 hover:text-white transition-colors bg-white/5 rounded-full w-10 h-10 flex items-center justify-center hover:bg-white/10">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Scrollable Content -->
+            <div class="px-8 py-8 overflow-y-auto custom-scrollbar flex-grow bg-gradient-to-b from-slate-900/50 to-transparent">
+                
+                <!-- Description Section (Hero) -->
+                <div class="mb-10">
+                    <p id="modalDesc" class="text-xl md:text-2xl text-slate-300 font-light leading-relaxed font-display border-l-2 border-emerald-500 pl-6"></p>
+                </div>
+
+                <div class="grid lg:grid-cols-2 gap-10">
+                    <!-- Column 1: Science & Benefits -->
+                    <div class="space-y-8">
+                        <div class="bg-slate-800/30 p-6 rounded-2xl border border-white/5 hover:border-emerald-500/30 transition-colors">
+                            <h4 class="text-emerald-400 font-bold mb-3 uppercase text-xs tracking-widest flex items-center gap-2">
+                                <i class="fas fa-flask"></i> Evidencia Científica
+                            </h4>
+                            <p id="modalJustification" class="text-slate-400 leading-relaxed text-sm md:text-base"></p>
+                        </div>
+                        
+                        <div class="bg-slate-800/30 p-6 rounded-2xl border border-white/5 hover:border-emerald-500/30 transition-colors">
+                            <h4 class="text-emerald-400 font-bold mb-3 uppercase text-xs tracking-widest flex items-center gap-2">
+                                <i class="fas fa-chart-line"></i> Beneficios Tangibles
+                            </h4>
+                            <p id="modalBenefits" class="text-slate-400 leading-relaxed text-sm md:text-base"></p>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Cost & Actions -->
+                    <div class="space-y-8">
+                        <div class="bg-red-950/10 p-6 rounded-2xl border border-red-500/10 hover:border-red-500/30 transition-colors">
+                            <h4 class="text-red-400 font-bold mb-3 uppercase text-xs tracking-widest flex items-center gap-2">
+                                <i class="fas fa-exclamation-circle"></i> Costo de Inacción
+                            </h4>
+                            <p id="modalCost" class="text-slate-400 leading-relaxed text-sm md:text-base"></p>
+                        </div>
+
+                         <div class="bg-cyan-950/10 p-6 rounded-2xl border border-cyan-500/10 hover:border-cyan-500/30 transition-colors">
+                            <h4 class="text-cyan-400 font-bold mb-4 uppercase text-xs tracking-widest flex items-center gap-2">
+                                <i class="fas fa-tasks"></i> Acciones Tácticas
+                            </h4>
+                            <ul id="modalActions" class="action-list text-sm md:text-base"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Section -->
+                <div class="mt-10 pt-8 border-t border-white/5">
+                    <label class="block text-amber-400 font-bold mb-4 font-display text-xl flex items-center gap-3">
+                        <i class="fas fa-pen-fancy"></i> Tu Compromiso SMART
+                    </label>
+                    <div class="relative group">
+                        <textarea id="modalInput" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-5 text-white focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all outline-none resize-none placeholder-slate-600 text-lg shadow-inner" placeholder=""></textarea>
+                        <div class="absolute bottom-4 right-4 text-xs text-slate-500 font-mono opacity-50 group-focus-within:opacity-100 transition-opacity">Sé Específico y Medible</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="px-8 py-5 border-t border-white/5 bg-slate-900/80 flex justify-end gap-4 flex-shrink-0 backdrop-blur-md">
+                <button onclick="app.closeModal()" class="px-6 py-3 rounded-xl text-slate-400 hover:text-white hover:bg-white/5 transition font-medium">Cancelar</button>
+                <button onclick="app.saveGoal()" class="px-8 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl shadow-lg hover:shadow-emerald-500/25 transition-all transform active:scale-95 flex items-center gap-2">
+                    <i class="fas fa-check"></i> Activar Protocolo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="victoryScreen" class="hidden fixed inset-0 z-[60] bg-slate-950/95 flex items-center justify-center p-4 text-center backdrop-blur-xl">
+        <div class="max-w-3xl animate-bounce-in relative">
+            <div class="absolute -top-20 left-1/2 transform -translate-x-1/2 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl"></div>
+            <i class="fas fa-medal text-8xl text-amber-400 mb-8 drop-shadow-[0_0_30px_rgba(251,191,36,0.4)] relative z-10"></i>
+            <h2 class="text-5xl md:text-6xl font-bold font-display text-white mb-6 tracking-tight">¡Sistema 2025 Activo!</h2>
+            <p class="text-xl text-slate-300 mb-10 max-w-2xl mx-auto leading-relaxed">
+                Has completado la expedición. Tienes la teoría, la estrategia y el compromiso. 
+                <br>Ahora empieza la verdadera misión: <strong>La Ejecución.</strong>
+            </p>
+            <div class="p-8 bg-slate-900/50 rounded-2xl border border-white/10 mb-10 text-left max-h-80 overflow-y-auto custom-scrollbar shadow-inner">
+                <h3 class="text-emerald-400 font-bold mb-6 border-b border-white/5 pb-4 text-lg sticky top-0 bg-slate-900/90 backdrop-blur-sm">Tus 25 Compromisos:</h3>
+                <ul id="victoryList" class="space-y-4 text-slate-300"></ul>
+            </div>
+            <button onclick="location.reload()" class="px-10 py-4 bg-white text-slate-950 font-bold rounded-full hover:scale-105 transition shadow-2xl">Volver al Mapa</button>
+        </div>
+    </div>
+
+<script>
+class TreasureHunt {
+    constructor() {
+        this.data = [
+             { 
+                 id: 1, cat: 'I', title: "Palabras Conscientes", icon: "fa-comment-dots", 
+                 desc: "El fenómeno de la transferencia espontánea de rasgos dicta que las personas te pegan inconscientemente las etiquetas que usas para describir a otros. Si te la pasas diciendo que todos son unos 'flojos' o 'tóxicos', tu cerebro y el de tu entorno terminarán asociando esas palabras contigo. Eres lo que dices de los demás.",
+                 why: "Psicología Social: Existe un mecanismo asociativo en el cerebro donde el adjetivo y el hablante se fusionan en la memoria del oyente.", 
+                 gain: "Alineas tu reputación pública con tu verdadero carácter y limpias tu entorno de negatividad verbal.", 
+                 cost: "Serás percibido con los mismos rasgos negativos que criticas, dañando tu imagen profesional y personal.",
+                 placeholder: "Ej: Me comprometo a que, si no tengo nada bueno que decir de un colega, guardaré silencio absoluto.",
+                 actions: ["Evita el chisme de oficina como si fuera radioactivo.", "Cuando hables de alguien, usa un adjetivo que te gustaría que usaran contigo.", "Observa cómo te sientes después de criticar; esa pesadez es real."]
+             },
+             { 
+                 id: 2, cat: 'I', title: "Sin Atajos", icon: "fa-road", 
+                 desc: "Deja de buscar la pastilla mágica para tener cuadritos en 24 horas o aprender inglés mientras duermes. Vivimos en un universo causal donde el único 'hack' real es la acumulación aburrida y constante de pequeñas acciones. Si no tienes dinero para comprar atajos, te toca pagar con disciplina.",
+                 why: "Realidad: La dopamina barata de los 'hacks' genera una falsa sensación de progreso que se desmorona ante la primera dificultad real.", 
+                 gain: "Desarrollas una paciencia de acero y dejas de frustrarte cuando los resultados no son inmediatos.", 
+                 cost: "Serás la víctima eterna de estafadores, dietas milagro y cursos que prometen riquezas sin esfuerzo.",
+                 placeholder: "Ej: Aceptaré que mi meta requiere 6 meses de trabajo diario y no buscaré formas de hacerlo en 2 semanas.",
+                 actions: ["Huye de cualquier título que diga 'Rápido', 'Fácil' o 'Sin esfuerzo'.", "Enamórate de la repetición aburrida.", "Mide tu progreso en meses, no en días."]
+             },
+             { 
+                 id: 3, cat: 'I', title: "Quema las Naves", icon: "fa-fire", 
+                 desc: "Mata al ganado y apaga las velas. Gran parte de tu infelicidad no viene de tu realidad actual, sino de compararla con 'vidas fantasmas' que nunca sucedieron. 'Quemar las naves' significa eliminar esas rutas de escape mental hacia opciones hipotéticas que no pagan facturas y comprometerte a muerte con la vida que sí tienes.",
+                 why: "Economía Conductual: El costo de oportunidad de mantener 'opciones abiertas' drena la energía necesaria para ejecutar el plan actual.", 
+                 gain: "Liberas una cantidad masiva de energía mental para mejorar tu situación tangible y real.", 
+                 cost: "Vivir en un limbo de insatisfacción crónica, añorando un pasado que no fue o un futuro que no será.",
+                 placeholder: "Ej: Dejaré de mirar ofertas de trabajo en LinkedIn si no pienso aplicar, y me enfocaré en mi puesto actual.",
+                 actions: ["Deja de seguir cuentas que te hagan sentir que tu vida es insuficiente.", "Haz una lista de lo que SÍ tienes hoy y cómo potenciarlo.", "Decide: o te vas o te quedas, pero no te quedes en la puerta."]
+             },
+             { 
+                 id: 4, cat: 'I', title: "Cuestiona Pensamientos", icon: "fa-question", 
+                 desc: "Tus pensamientos no son hechos, son sugerencias neurológicas y muchas veces son basura. No eres la Real Academia de la Realidad. Tu cerebro primitivo está diseñado para detectar peligro, no para decir la verdad. Aprende a decirle a tu mente: 'Morro, estás mal, cállate un ratito'.",
+                 why: "Terapia Cognitivo-Conductual: No somos nuestros pensamientos; somos el observador que decide cuáles aceptar y cuáles descartar.", 
+                 gain: "Recuperas el control emocional al dejar de reaccionar automáticamente a cada miedo irracional.", 
+                 cost: "Vivirás secuestrado por ansiedades infundadas y crearás profecías autocumplidas de fracaso.",
+                 placeholder: "Ej: Cuando piense 'seguro les caigo mal', buscaré activamente una evidencia real que lo contradiga.",
+                 actions: ["Ponle un nombre ridículo a tu voz crítica interna.", "Pregúntate: ¿Esto es un dato o una opinión?", "No tomes decisiones permanentes basadas en emociones temporales."]
+             },
+             { 
+                 id: 5, cat: 'I', title: "Traiciona el Pasado", icon: "fa-snake", 
+                 desc: "La lealtad a 'quién eras' es una trampa. Si eras el tímido de la clase en 2010, no tienes obligación de serlo en 2025. Traiciona tu identidad pasada sin culpa. La gente te dirá 'tú no eres así', y tú responderás 'ayer no, hoy sí'. La felicidad se encuentra en la capacidad de evolucionar y mudar de piel.",
+                 why: "Psicología del Desarrollo: La identidad flexible se correlaciona con mayor resiliencia y satisfacción en la adultez.", 
+                 gain: "Te permites vivir múltiples vidas y experiencias dentro de una sola existencia.", 
+                 cost: "Te quedarás estancado en comportamientos inmaduros solo por mantener una coherencia absurda.",
+                 placeholder: "Ej: Me atreveré a ir a ese evento de networking aunque mi etiqueta sea 'el introvertido'.",
+                 actions: ["Haz algo esta semana que sorprenda a quienes creen conocerte.", "Cambia de opinión sobre un tema importante si tienes nuevos datos.", "Prueba un hobby que 'no vaya' con tu personalidad."]
+             },
+             { 
+                 id: 6, cat: 'I', title: "Celebra Fracasos", icon: "fa-glass-cheers", 
+                 desc: "Si vas a fracasar, hazlo por la anécdota. El miedo al fracaso paraliza, pero si lo reencuadras como material para comedia, pierde su poder. Una vida sin fracasos es una vida sin historias que contar en la cena. Si te caes, al menos asegúrate de que sea una caída graciosa.",
+                 why: "Resiliencia Emocional: El humor es un mecanismo de defensa maduro que permite procesar el trauma y reducir la aversión al riesgo.", 
+                 gain: "Pierdes el miedo al ridículo y te vuelves imparable al intentar cosas nuevas.", 
+                 cost: "Terminarás siendo una persona 'perfecta' pero aburridísima, sin historias y sin crecimiento real.",
+                 placeholder: "Ej: Lanzaré mi proyecto sabiendo que si falla, escribiré un post divertido sobre 'cómo no hacerlo'.",
+                 actions: ["Cuenta tus errores pasados como chistes, no como tragedias.", "Premia el intento valiente, independientemente del resultado.", "Cuando algo salga mal, di en voz alta: 'Esto será una gran historia'."]
+             },
+             { 
+                 id: 7, cat: 'I', title: "Suelta el Cierre", icon: "fa-door-open", 
+                 desc: "La vida no es una película; no siempre hay una escena final donde todo se explica. A veces la gente se va sin decir adiós, los proyectos se cancelan sin motivo y las cosas simplemente terminan. Aprende a vivir con la incógnita y a cerrar el capítulo tú mismo, sin esperar una disculpa que nunca llegará.",
+                 why: "Filosofía Estoica: Exigir que el mundo tenga sentido lógico es la fuente de gran parte del sufrimiento humano.", 
+                 gain: "Recuperas tu paz mental inmediatamente, sin depender de las acciones de terceros.", 
+                 cost: "Desperdiciarás años de vida rumiando y esperando una explicación, anclado al pasado.",
+                 placeholder: "Ej: Escribiré una carta de despedida a esa situación y la quemaré, dándome el cierre yo mismo.",
+                 actions: ["Acepta el silencio o el 'visto' como una respuesta definitiva.", "Deja de preguntar '¿por qué?' y empieza a preguntar '¿ahora qué?'.", "Perdona para liberarte tú, no para exonerar al otro."]
+             },
+             { 
+                 id: 8, cat: 'I', title: "Identidad de Progreso", icon: "fa-chart-line", 
+                 desc: "Deja de identificarte exclusivamente con tus traumas, tus deudas o tus defectos. No eres un coche averiado que necesita reparación constante. Empieza a identificarte con tus avances, por pequeños que sean. Cambia la narrativa de 'soy un desastre' a 'soy alguien que está mejorando cada día'.",
+                 why: "Psicología Positiva: El enfoque en el déficit genera indefensión aprendida; el enfoque en el progreso genera autoeficacia.", 
+                 gain: "Construyes una autoestima basada en el crecimiento y disfrutas el proceso de vivir.", 
+                 cost: "Vivirás en un estado de agotamiento crónico, sintiendo que nunca eres 'suficiente'.",
+                 placeholder: "Ej: Al final del día, anotaré 3 cosas que hice bien, en lugar de repasar mis errores.",
+                 actions: ["Háblate con la misma compasión con la que le hablarías a un amigo.", "Celebra las pequeñas victorias: tender la cama cuenta.", "Reconoce que estás en construcción, y eso está bien."]
+             },
+             
+             { 
+                 id: 9, cat: 'II', title: "No Comida Chatarra", icon: "fa-burger", 
+                 desc: "No son 'antojitos', son encogedores de cerebros. Un estudio masivo de 2025 demostró que los ultraprocesados reducen físicamente la materia gris en áreas de memoria y decisión. Si no lo haces por tu cintura, hazlo por tu inteligencia. Nadie quiere llegar a viejo sin recordar quién fue.",
+                 why: "Neurociencia: La inflamación sistémica provocada por ultraprocesados afecta directamente la neuroplasticidad y la salud cognitiva.", 
+                 gain: "Mantienes tu agudeza mental, memoria y estabilidad emocional intactas.", 
+                 cost: "Daño estructural irreversible a tu cerebro y un declive cognitivo acelerado.",
+                 placeholder: "Ej: Cuando vea papas fritas, visualizaré cómo borran mis recuerdos y elegiré una fruta.",
+                 actions: ["Lee los ingredientes: si parece experimento químico, no te lo comas.", "Aprovecha que la chatarra está carísima para ahorrar dinero y neuronas.", "Sustituye el crunch de las papas por zanahorias o nueces."]
+             },
+             { 
+                 id: 10, cat: 'II', title: "Prioriza Sueño", icon: "fa-bed", 
+                 desc: "Dormir es un acto de rebeldía en un sistema que quiere que consumas 24/7. Cuando duermes, no gastas, y eso al sistema no le gusta. Pero tu cuerpo lo exige. El sueño profundo es el único momento donde tu cerebro se limpia de toxinas y tus hormonas se regulan. No es negociable.",
+                 why: "Fisiología: Durante el sueño profundo, el sistema glinfático elimina beta-amiloide (asociado al Alzheimer) y se libera hormona del crecimiento.", 
+                 gain: "Claridad mental, piel radiante, control de peso y estabilidad emocional.", 
+                 cost: "Riesgo disparado de Alzheimer, obesidad, diabetes y tomar pésimas decisiones.",
+                 placeholder: "Ej: Pondré una alarma inversa a las 10 PM para empezar mi rutina de desconexión.",
+                 actions: ["Deja el celular fuera de la habitación; cómprate un despertador de pilas.", "Oscuridad total: usa antifaz si es necesario.", "Mantén la habitación fresca; el calor fragmenta el sueño."]
+             },
+             { 
+                 id: 11, cat: 'II', title: "Snacks de Movimiento", icon: "fa-running", 
+                 desc: "Estar sentado 8 horas y luego ir 1 hora al gimnasio no es suficiente. Necesitas 'snacks de movimiento'. Ráfagas de 3 minutos de actividad cada hora alargan tus telómeros (marcadores de juventud). Tu cuerpo está diseñado para moverse constantemente, no para ser una estatua de oficina.",
+                 why: "Biología Celular: El movimiento intermitente activa la enzima lipoproteína lipasa, crucial para el metabolismo de grasas y azúcares.", 
+                 gain: "Mayor energía sostenida durante el día y envejecimiento celular más lento.", 
+                 cost: "Envejecimiento prematuro y metabolismo lento, aunque vayas al gym.",
+                 placeholder: "Ej: Cada vez que termine una videollamada, haré 10 sentadillas o estiramientos.",
+                 actions: ["Usa las escaleras siempre que sea posible.", "Haz tus llamadas telefónicas caminando.", "Pon una alarma cada hora que diga '¡Múevete!'."]
+             },
+             { 
+                 id: 12, cat: 'II', title: "Cuida Encías", icon: "fa-tooth", 
+                 desc: "Sé que odias ir al dentista, todos lo odiamos. Pero tu boca es la puerta de entrada a tu cerebro. Las bacterias de la gingivitis pueden cruzar la barrera hematoencefálica y están directamente vinculadas con el Alzheimer. Usar hilo dental es literalmente neuroprotección.",
+                 why: "Medicina Preventiva: La inflamación crónica de bajo grado (como la de las encías) es el asesino silencioso detrás de muchas enfermedades degenerativas.", 
+                 gain: "Prevención de demencia, enfermedades cardíacas y, claro, conservar tus dientes.", 
+                 cost: "Inflamación sistémica y un riesgo mucho mayor de deterioro cognitivo.",
+                 placeholder: "Ej: Pondré el hilo dental junto al cepillo y lo usaré cada noche sin excusa.",
+                 actions: ["Ve a tu limpieza dental aunque te de miedo el torno.", "Cepíllate suavemente pero por 2 minutos completos.", "Usa hilo dental; el cepillo no llega a donde se esconden las bacterias peligrosas."]
+             },
+             { 
+                 id: 13, cat: 'II', title: "Levanta Pesas", icon: "fa-dumbbell", 
+                 desc: "El cardio es para el corazón, pero las pesas son para el cerebro. Al levantar cosas pesadas, tus músculos liberan 'mioquinas', moléculas que viajan al cerebro y actúan como fertilizante neuronal. Haz telequinesis con las nalgas: mueve el mundo real con tu fuerza.",
+                 why: "Neurobiología: El entrenamiento de fuerza mejora la función ejecutiva y reduce significativamente el riesgo de depresión.", 
+                 gain: "Un cerebro más resistente, huesos más fuertes y un metabolismo acelerado en reposo.", 
+                 cost: "Fragilidad física y mental en la vejez; perderás la capacidad de valerte por ti mismo.",
+                 placeholder: "Ej: Me inscribiré al gimnasio y priorizaré la zona de pesas sobre la caminadora.",
+                 actions: ["Aprende la técnica correcta antes de subir el peso.", "Carga las bolsas del súper; eso cuenta como entrenamiento.", "No le tengas miedo a ponerte 'demasiado fuerte'; eso es difícil de lograr."]
+             },
+             { 
+                 id: 14, cat: 'II', title: "Ayuno Nocturno", icon: "fa-moon", 
+                 desc: "Somos seres solares. Cuando baja el sol, tu cuerpo apaga la maquinaria digestiva para empezar la reparación. Comer tarde es como mandar a los albañiles a trabajar cuando los arquitectos ya se fueron. Ese snack de medianoche te engorda el doble y te arruina el sueño.",
+                 why: "Crononutrición: La sensibilidad a la insulina disminuye drásticamente por la noche, favoreciendo el almacenamiento de grasa.", 
+                 gain: "Despiertas desinflamado, con hambre real y has tenido un sueño reparador.", 
+                 cost: "Desajuste de tu reloj biológico, mala digestión y aumento de grasa visceral.",
+                 placeholder: "Ej: Cerraré la cocina a las 8:00 PM y me lavaré los dientes inmediatamente para no picar.",
+                 actions: ["Cena como mendigo (ligero) o merienda fuerte y salta la cena.", "Si tienes ansiedad nocturna, toma té de hierbas.", "Intenta dejar 12 horas entre la cena y el desayuno."]
+             },
+             { 
+                 id: 15, cat: 'II', title: "Más Fibra", icon: "fa-carrot", 
+                 desc: "Declaro el 2026 como el Año de la Fibra. Tu intestino es tu segundo cerebro y la fibra es su combustible premium. Si no quieres pagar colonoscopías carísimas en el futuro, empieza a comer como conejo hoy. Atáscate de vegetales, legumbres y semillas.",
+                 why: "Gastroenterología: La fibra alimenta la microbiota beneficiosa, que produce el 90% de la serotonina de tu cuerpo.", 
+                 gain: "Digestión perfecta, estado de ánimo estable y prevención de cáncer de colon.", 
+                 cost: "Disbiosis intestinal, inflamación, estreñimiento y riesgo oncológico.",
+                 placeholder: "Ej: Me aseguraré de que la mitad de mi plato sea siempre verde o de colores vegetales.",
+                 actions: ["Mete legumbres (frijoles, lentejas) 3 veces por semana.", "Come la fruta entera, no en jugo.", "Espolvorea semillas (chía, linaza) en todo lo que comas."]
+             },
+
+             { 
+                 id: 16, cat: 'III', title: "Mantenimiento Emocional", icon: "fa-wrench", 
+                 desc: "Las emociones no procesadas son como la basura bajo la alfombra: tarde o temprano apestan. Agenda tiempo deliberado para abrir la caja de Pandora con seguridad. Llora, escribe, grita en una almohada o ve a terapia. Si no sacas la presión, la olla exprés explotará en la cara de quien menos lo merece.",
+                 why: "Salud Mental: La supresión emocional crónica eleva el cortisol y debilita el sistema inmunológico.", 
+                 gain: "Estabilidad emocional y relaciones más sanas al no proyectar tu basura en otros.", 
+                 cost: "Enfermedades psicosomáticas, explosiones de ira y ansiedad generalizada.",
+                 placeholder: "Ej: Dedicaré 20 minutos los domingos a escribir 'vómito verbal' en mi diario y luego lo cerraré.",
+                 actions: ["Ten un 'playlist para llorar' y úsalo cuando lo necesites.", "Escribe cartas a quienes te hirieron y luego quémalas.", "Normaliza decir 'no estoy bien' sin dar explicaciones extra."]
+             },
+             { 
+                 id: 17, cat: 'III', title: "Cultiva Aburrimiento", icon: "fa-couch", 
+                 desc: "El aburrimiento es una señal de tu cerebro pidiendo novedad creativa, pero lo matamos instantáneamente con el celular. Siéntate a 'papalotear'. Deja que tu mente divague. Es en esos momentos de vacío donde se conectan las ideas geniales. Recupera el arte de mirar al techo.",
+                 why: "Neurociencia Cognitiva: La 'Red Neuronal por Defecto' se activa en el reposo y es esencial para la creatividad y la autoconciencia.", 
+                 gain: "Ideas originales, resolución de problemas complejos y descanso mental real.", 
+                 cost: "Atrofia creativa y convertirte en un consumidor pasivo de contenido ajeno.",
+                 placeholder: "Ej: Dejaré el celular en casa cuando salga a caminar o a pasear al perro.",
+                 actions: ["Prohibido el celular en el baño; lee la etiqueta del shampoo.", "Mira por la ventana en el transporte público.", "Siéntate 5 minutos solo con tu café, sin pantallas."]
+             },
+             { 
+                 id: 18, cat: 'III', title: "Replantear Ansiedad", icon: "fa-bolt", 
+                 desc: "Fisiológicamente, el miedo y la emoción (excitement) son casi idénticos: corazón rápido, manos sudadas. La diferencia es la etiqueta que le pones. Cuando sientas ese cosquilleo, di en voz alta: 'Estoy emocionado'. Engaña a tu cerebro para que use esa energía a tu favor. Súbete al resbaladero.",
+                 why: "Psicología del Rendimiento: La reevaluación de la excitación transforma una amenaza en un desafío, mejorando el desempeño.", 
+                 gain: "Conviertes la parálisis en combustible para actuar y hablar mejor en público.", 
+                 cost: "Evitarás oportunidades valiosas porque interpretas la energía de tu cuerpo como 'peligro'.",
+                 placeholder: "Ej: Antes de esa presentación importante, me repetiré 'qué emoción poder compartir esto'.",
+                 actions: ["Usa afirmaciones positivas en voz alta cuando tengas nervios.", "Mueve el cuerpo para disipar el exceso de adrenalina.", "Visualiza el éxito, no la catástrofe."]
+             },
+             { 
+                 id: 19, cat: 'III', title: "Sé Ineficiente", icon: "fa-coffee", 
+                 desc: "Estamos enfermos de optimización. Queremos escuchar audiolibros a 2x mientras cocinamos para 'no perder tiempo'. ¡Basta! Sé ineficiente a propósito. Camina en zigzag, toma la ruta larga, cocina lento. Recupera el placer de hacer cosas inútiles solo porque se sienten bien. No eres un robot.",
+                 why: "Sociología: La lógica del mercado aplicada a la vida privada destruye la capacidad de disfrute y genera ansiedad constante.", 
+                 gain: "Redescubres el placer de vivir el presente sin la presión de producir resultados.", 
+                 cost: "Una vida vivida en 'fast forward', donde llegas al final sin haber disfrutado el camino.",
+                 placeholder: "Ej: Dedicaré una tarde a pintar o armar legos sin intentar que quede perfecto ni publicarlo.",
+                 actions: ["Lee novelas de ficción, no solo libros de 'crecimiento'.", "Siéntate en un parque sin hacer nada, solo mirar.", "Haz algo manual y lento, como amasar pan."]
+             },
+             { 
+                 id: 20, cat: 'III', title: "Celular Lejos", icon: "fa-mobile-alt", 
+                 desc: "La 'mera presencia' de tu teléfono en la mesa, aunque esté boca abajo, te roba capacidad cognitiva. Tu cerebro gasta energía activa en ignorarlo. Si quieres concentrarte de verdad, sácalo de la habitación, mételo en un cajón o dáselo a alguien. Necesitas barreras físicas.",
+                 why: "Ciencias de la Atención: La proximidad del smartphone reduce la capacidad de memoria de trabajo y la inteligencia fluida.", 
+                 gain: "Entras en estado de 'Flow' (trabajo profundo) mucho más rápido y con menos esfuerzo.", 
+                 cost: "Trabajo superficial, errores constantes y una sensación perpetua de neblina mental.",
+                 placeholder: "Ej: Al sentarme a trabajar, dejaré el celular cargando en la cocina, lejos de mi alcance.",
+                 actions: ["Compra un reloj de pulsera para no mirar la hora en el cel.", "Establece zonas libres de tecnología en tu casa (ej: la mesa de comer).", "Desactiva todas las notificaciones que no sean de humanos reales."]
+             },
+             { 
+                 id: 21, cat: 'III', title: "Ayuno de Redes", icon: "fa-ban", 
+                 desc: "A veces la única cura es la desconexión total. Un estudio de JAMA mostró que solo una semana sin redes reduce la depresión y ansiedad en un 25%. Trátalo como un antibiótico mental: tómate la dosis completa de 7 días. Avísale a tus seguidores que vas a barrer tu mente y desaparece.",
+                 why: "Salud Digital: Romper el ciclo de dopamina permite que los receptores cerebrales se reseteen y recuperes la sensibilidad.", 
+                 gain: "Recuperas tu tiempo, tu autoestima y te das cuenta de que el mundo no se acaba si no posteas.", 
+                 cost: "Seguir atrapado en la matriz de comparación social y ansiedad algorítmica.",
+                 placeholder: "Ej: Borraré Instagram y TikTok el domingo por la noche y no las reinstalaré hasta el siguiente lunes.",
+                 actions: ["Busca actividades analógicas para llenar los huecos (libros, paseos).", "Observa tu ansiedad los primeros días sin juzgarla; es abstinencia.", "Cuando vuelvas, deja de seguir a cuentas que no te aporten."]
+             },
+             { 
+                 id: 22, cat: 'III', title: "Incomodidad Física", icon: "fa-snowflake", 
+                 desc: "Nos hemos vuelto alérgicos a la más mínima incomodidad. Si hace calor, aire acondicionado; si llueve, Uber. Esta comodidad nos hace frágiles. Exponte voluntariamente al frío, al calor, al esfuerzo. Recuerda que tu cuerpo es una máquina todoterreno, no un adorno de porcelana.",
+                 why: "Hormesis: El estrés físico moderado y controlado fortalece los sistemas biológicos y la resiliencia psicológica.", 
+                 gain: "Te vuelves antifrágil: las dificultades externas dejan de afectarte tanto emocionalmente.", 
+                 cost: "Intolerancia total a la frustración y debilidad física ante cualquier imprevisto.",
+                 placeholder: "Ej: Terminaré mis duchas diarias con 30 segundos de agua helada.",
+                 actions: ["Camina bajo la lluvia si te pilla, no corras.", "Sube las escaleras cargando las bolsas.", "Si hace un poco de frío, no te abrigues inmediatamente; aguanta un poco."]
+             },
+
+             { 
+                 id: 23, cat: 'IV', title: "Atención = Dinero", icon: "fa-coins", 
+                 desc: "Tu atención es el recurso más finito y valioso que tienes, más que el dinero. Las empresas pagan billones por ella. ¿Por qué se la regalas gratis a polémicas de Twitter o a gente que no te importa? Trata tu atención como si fuera tu cuenta bancaria: inviértela solo donde te dé rendimientos.",
+                 why: "Economía de la Atención: Donde pones tu atención, pones tu energía y haces crecer eso en tu realidad.", 
+                 gain: "Recuperas el control de tu vida al dirigir tu energía hacia tus metas y tus seres queridos.", 
+                 cost: "Llegar al final del día (y de la vida) en bancarrota espiritual por haber gastado todo en basura.",
+                 placeholder: "Ej: Antes de abrir una app, me preguntaré: '¿Cuánto me va a costar esto en atención y qué gano?'",
+                 actions: ["Haz una auditoría semanal de tu tiempo de pantalla.", "Sé despiadado con el botón de 'Dejar de seguir' o 'Bloquear'.", "Dedica atención plena a la persona que tienes enfrente."]
+             },
+             { 
+                 id: 24, cat: 'IV', title: "Valor vs Utilidad", icon: "fa-balance-scale", 
+                 desc: "No eres una herramienta; eres un ser humano. Tu valor no depende de cuántos correos contestas ni de cuánto dinero ganas. El descanso es una necesidad biológica, como comer o respirar, no un premio que te ganas por ser productivo. Deja de tratarte como un empleado explotado por ti mismo.",
+                 why: "Humanismo: Desvincular la autoestima de la productividad previene el burnout y fomenta una identidad más sólida.", 
+                 gain: "Paz interior incondicional y capacidad de descansar sin culpa ni ansiedad.", 
+                 cost: "Vivir en una carrera de ratas mental donde nunca eres suficiente y terminas colapsando.",
+                 placeholder: "Ej: Este fin de semana descansaré radicalmente y me recordaré que soy valioso solo por existir.",
+                 actions: ["Agenda bloques de 'no hacer nada' y respétalos como si fueran reuniones con el CEO.", "Cuando falles, sé amable contigo mismo.", "Diferencia entre tu rol (lo que haces) y tu ser (quien eres)."]
+             },
+             { 
+                 id: 25, cat: 'IV', title: "Poder de 15 Min", icon: "fa-hourglass-half", 
+                 desc: "La inercia es tu peor enemigo. A veces la tarea parece una montaña imposible. Juega al 'Supermercado de 2 minutos': pon un cronómetro de 15 minutos y ataca ese pendiente con furia. Te sorprenderá cuánto puedes lograr. El interés compuesto aplica a los hábitos: 15 minutos diarios son 90 horas al año.",
+                 why: "Física de la Productividad: Romper la fricción estática (empezar) requiere más energía que mantener el movimiento.", 
+                 gain: "Vences la procrastinación crónica y avanzas en proyectos gigantes sin agobiarte.", 
+                 cost: "Seguir postergando tus sueños esperando tener 'tiempo libre', que nunca llegará.",
+                 placeholder: "Ej: Escribiré en mi novela solo 15 minutos al día, sin preocuparme por la calidad.",
+                 actions: ["Usa la técnica Pomodoro (25 min trabajo / 5 descanso).", "Si te da pereza, di: 'solo lo haré 5 minutos' (usualmente seguirás).", "Deja todo preparado la noche anterior para reducir la fricción de empezar."]
+             }
+        ];
+        
+        this.currentId = null;
+        this.storageKey = 'treasure_hunt_2025';
+        this.userProgress = JSON.parse(localStorage.getItem(this.storageKey)) || {};
+        this.totalItems = this.data.length;
+
+        this.init();
+    }
+    
+    init() {
+        this.generateStars();
+        this.renderMap();
+        this.updateProgress();
+    }
+
+    generateStars() {
+        const field = document.getElementById('starField');
+        field.innerHTML = '';
+        for(let i=0; i<150; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = Math.random() * 3 + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDuration = (Math.random() * 4 + 3) + 's';
+            field.appendChild(star);
+        }
+    }
+
+    startQuest() {
+        document.getElementById('introScreen').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('introScreen').classList.add('hidden');
+            const main = document.getElementById('mainInterface');
+            main.classList.remove('hidden');
+            setTimeout(() => main.style.opacity = '1', 100);
+        }, 700);
+    }
+
+    renderMap() {
+        ['I', 'II', 'III', 'IV'].forEach(cat => {
+            document.getElementById(`grid-${cat}`).innerHTML = '';
+        });
+
+        this.data.forEach(item => {
+            const container = document.getElementById(`grid-${item.cat}`);
+            const btn = document.createElement('button');
+            const isDone = this.userProgress[item.id];
+            
+            btn.className = `node-btn group relative w-full aspect-square md:aspect-auto md:h-48 rounded-3xl p-6 flex flex-col items-center justify-center gap-4 border transition-all duration-300 hover:scale-[1.03] ${isDone ? 'collected border-amber-500/50' : 'border-white/10 text-slate-500 hover:text-emerald-400'}`;
+            btn.onclick = () => this.openCard(item.id);
+            
+            btn.innerHTML = `
+                <div class="text-4xl mb-2 transition-transform group-hover:-translate-y-2 duration-300 ${isDone ? 'text-amber-400' : 'text-slate-600 group-hover:text-emerald-400'}">
+                    <i class="fas ${item.icon}"></i>
+                </div>
+                <h3 class="font-display font-bold text-sm md:text-lg text-center leading-tight px-2 ${isDone ? 'text-white' : 'text-slate-400 group-hover:text-white'} transition-colors">${item.title}</h3>
+                ${isDone ? '<div class="absolute top-4 right-4 w-3 h-3 bg-amber-400 rounded-full shadow-[0_0_10px_#fbbf24]"></div>' : ''}
+                <div class="absolute bottom-4 text-xs font-mono opacity-0 group-hover:opacity-60 transition-opacity uppercase tracking-widest">Protocolo #${item.id}</div>
+            `;
+            container.appendChild(btn);
+        });
+    }
+
+    openCard(id) {
+        this.currentId = id;
+        const item = this.data.find(d => d.id === id);
+        const existingGoal = this.userProgress[id];
+
+        document.getElementById('modalCategory').innerText = `Zona ${item.cat} // Protocolo #${item.id}`;
+        document.getElementById('modalTitle').innerText = item.title;
+        document.getElementById('modalDesc').innerText = item.desc;
+        document.getElementById('modalJustification').innerText = item.why;
+        document.getElementById('modalBenefits').innerText = item.gain;
+        document.getElementById('modalCost').innerText = item.cost;
+        
+        const actionsList = document.getElementById('modalActions');
+        actionsList.innerHTML = '';
+        item.actions.forEach(action => {
+            const li = document.createElement('li');
+            li.innerText = action;
+            actionsList.appendChild(li);
+        });
+
+        const input = document.getElementById('modalInput');
+        input.value = existingGoal || '';
+        input.placeholder = item.placeholder;
+        
+        const overlay = document.getElementById('modalOverlay');
+        overlay.classList.remove('hidden');
+    }
+
+    closeModal() {
+        document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    saveGoal() {
+        const input = document.getElementById('modalInput');
+        const goal = input.value.trim();
+        
+        if(!goal) {
+            input.classList.add('border-red-500', 'ring-1', 'ring-red-500');
+            setTimeout(() => input.classList.remove('border-red-500', 'ring-1', 'ring-red-500'), 1000);
+            return;
+        }
+
+        this.userProgress[this.currentId] = goal;
+        localStorage.setItem(this.storageKey, JSON.stringify(this.userProgress));
+        
+        this.renderMap();
+        this.updateProgress();
+        this.closeModal();
+        
+        if (Object.keys(this.userProgress).length === this.totalItems) {
+            this.showVictory();
+        }
+    }
+
+    updateProgress() {
+        const count = Object.keys(this.userProgress).length;
+        const percentage = (count / this.totalItems) * 100;
+        
+        document.getElementById('progressBar').style.width = `${percentage}%`;
+        document.getElementById('progressText').innerText = `${count}/${this.totalItems}`;
+    }
+
+    showVictory() {
+        const list = document.getElementById('victoryList');
+        list.innerHTML = '';
+        Object.entries(this.userProgress).forEach(([id, goal]) => {
+            const item = this.data.find(d => d.id == id);
+            const li = document.createElement('li');
+            li.innerHTML = `<strong class="text-emerald-400 block mb-1">${item.title}:</strong> ${goal}`;
+            li.className = "bg-slate-800/50 p-3 rounded-lg border border-white/5";
+            list.appendChild(li);
+        });
+        
+        setTimeout(() => {
+            document.getElementById('victoryScreen').classList.remove('hidden');
+            this.launchConfetti();
+        }, 500);
+    }
+
+    launchConfetti() {
+        for(let i=0; i<80; i++) {
+            const c = document.createElement('div');
+            c.style.position = 'fixed';
+            c.style.top = '-20px';
+            c.style.left = Math.random() * 100 + '%';
+            c.style.width = Math.random() * 10 + 5 + 'px';
+            c.style.height = Math.random() * 10 + 5 + 'px';
+            c.style.backgroundColor = ['#10b981', '#06b6d4', '#f59e0b', '#fff'][Math.floor(Math.random()*4)];
+            c.style.zIndex = '100';
+            c.style.transition = 'top 4s ease-in, transform 4s ease-out';
+            c.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+            document.body.appendChild(c);
+            
+            setTimeout(() => {
+                c.style.top = '120%';
+                c.style.transform = `rotate(${Math.random()*720}deg) translateX(${Math.random()*100 - 50}px)`;
+                c.style.opacity = '0';
+            }, 100);
+        }
+    }
+}
+
+const app = new TreasureHunt();
+</script>
+</body>
+</html>
